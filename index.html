@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Tontauben Schießbuch</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schießbuch">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<script>window.SCHIESSBUCH_WEB=true;if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
+<style>
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-semi-condensed-600.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-semi-condensed-700.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12201a);--ink:light-dark(#10231a,#eef5ef);--mute:light-dark(#52655b,#a9bcb0);--line:light-dark(#d5ded8,#2f4339);--soft:light-dark(#edf3ee,#1c2e25);
+--h1:light-dark(#14693f,#2f9e6a);--h2:light-dark(#3f9ad6,#3f8fe0);--mi:light-dark(#e8590c,#ef6a24);
+--sky1:light-dark(#4fb0e6,#16324a);--sky2:light-dark(#c9ebf7,#d9825a);--far:light-dark(#7fb59a,#2c4a4c);--mid:light-dark(#3f8a5f,#1b3a30);--near:light-dark(#14693f,#0f2a1e);--deep:light-dark(#0f4f30,#0a1e15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;padding-top:env(safe-area-inset-top);background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,.num{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:24px}h3{font-size:20px}
+.num,.day h3 span{white-space:nowrap}p{margin:0}.mute{color:var(--mute)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--h2);outline-offset:2px}
+main{flex:1;overflow-y:auto;overflow-x:clip}
+.wrap{width:100%;max-width:720px;margin:0 auto;padding:20px 16px 32px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+nav button{min-height:56px;font-size:15px;font-weight:600;color:var(--mute);border-top:4px solid transparent;margin-top:-1px}
+nav [aria-current=page]{color:var(--ink);border-color:var(--mi)}
+#sync{font-size:14px;text-align:center;padding:6px 16px;background:var(--soft)}
+/* Start */
+#v-start{min-height:100%;display:flex;flex-direction:column;background:var(--near)}
+.pic{position:relative;flex:1 1 240px;min-height:210px;max-height:420px;overflow:hidden;background:var(--sky2)}
+.pic svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pic h1{position:absolute;left:max(16px,calc(50% - 344px));top:18px;color:light-dark(#0c2a3d,#fff);font-size:40px}
+.pick{color:#fff;padding:18px 16px 24px;width:100%;max-width:720px;margin:0 auto}
+.pick h2{margin-bottom:6px}
+.pick button{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;width:100%;min-height:68px;text-align:left;border-top:1px solid #ffffff3d;padding:8px 0}
+.pick b{font:700 26px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;display:block}
+.pick span{color:#dcefe3;font-size:15px}.pick .q{text-align:right}.pick .q b{font-size:22px;color:#fff}
+#resume{background:var(--mi);color:#1c0a00;border:0;padding:10px 14px;margin-bottom:14px}#resume span{color:#1c0a00}
+/* Schießen */
+#v-shoot{height:100%;display:flex;flex-direction:column;max-width:720px;margin:0 auto;padding:6px 16px calc(8px + env(safe-area-inset-bottom));gap:8px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar button,.txt{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.score{display:flex;align-items:flex-end;justify-content:space-between}
+.score .num{font-size:60px;line-height:.9}.score small{font-size:28px;color:var(--mute)}
+.score p{text-align:right;font-size:15px}
+.clays{display:grid;grid-template-columns:repeat(5,1fr);gap:5px 6px;justify-items:center}
+.clay{width:100%;max-width:60px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;border:2px solid var(--line);color:var(--mute)}
+.c1{background:var(--h1);border-color:var(--h1);color:light-dark(#fff,#04140c)}.c2{background:var(--h2);border-color:var(--h2);color:#04121d}.c0{background:var(--mi);border-color:var(--mi);color:#1c0a00}
+.now{border:3px solid var(--ink);color:var(--ink)}
+.ask{margin-top:auto;text-align:center}
+.ask .num{font-size:34px}
+.hit,.miss{flex:1 1 130px;min-height:84px;max-height:190px;border-radius:18px;font:700 36px/1 "Barlow Semi Condensed",Barlow,sans-serif}
+.hit{background:var(--h1);color:light-dark(#fff,#04140c)}.miss{background:var(--mi);color:#1c0a00}
+.hit:active,.miss:active{transform:scale(.98)}
+.two{flex:1 1 110px;min-height:84px;max-height:200px;display:flex;gap:12px}
+.two button{height:100%;max-height:none}
+.none{min-height:46px;border:2px solid var(--line);border-radius:14px;font-weight:600;width:100%}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.seg button{min-height:46px;border:2px solid var(--line);border-radius:12px;font-weight:600;font-size:15px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#s-slot{min-height:46px}#s-slot .seg{grid-template-columns:auto;align-items:center}#s-slot span{font-weight:600;font-size:15px;line-height:1.15}
+#s-stand{text-decoration:none;border:2px solid var(--ink);border-radius:12px;padding:0 12px}
+label{display:block;font-weight:600;margin-top:16px}input,textarea{font:inherit;font-size:16px;color:inherit;background:var(--soft);border:1.5px solid var(--line);border-radius:12px;width:100%;min-height:48px;padding:10px 12px;margin-top:6px;display:block}
+textarea{min-height:84px;resize:vertical}input[type=file]{display:none}
+.gl{display:grid;grid-template-columns:1fr 84px 70px;gap:10px;align-items:center;margin-top:10px}.gl label,.gl input{margin:0}.gl input{text-align:right}[aria-invalid=true]{border-color:var(--mi);border-width:3px}
+.btn{display:block;width:100%;min-height:50px;border-radius:14px;border:2px solid var(--ink);font-weight:600;margin-top:10px}
+.news{background:var(--soft);border-radius:14px;padding:14px 16px;margin:14px 0;font-weight:600}
+.goal{padding:14px 0;border-bottom:1px solid var(--line)}.goal div{display:flex;justify-content:space-between;gap:10px}.goal .num{font-size:22px}
+.track{height:12px;border-radius:6px;background:var(--soft);margin:8px 0 6px;overflow:hidden}.track i{display:block;height:100%;background:var(--h1);border-radius:6px}
+/* Verlauf */
+.day{margin-top:24px}.day h3{padding-bottom:8px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:8px}
+.day h3 span{font-family:Barlow,sans-serif;font-weight:500;font-size:15px;color:var(--mute)}
+.row{width:100%;display:grid;grid-template-columns:52px 1fr auto;gap:4px 12px;align-items:center;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}
+.row b{font-size:18px;font-weight:600}.row .num{font-size:24px}
+.stack{display:flex;gap:2px;height:10px;grid-column:2/4}.stack i{display:block;border-radius:3px}
+/* Detail */
+.big{display:flex;align-items:baseline;gap:14px;margin:12px 0}.big .num{font-size:64px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 22px}
+.trio .num{font-size:28px;display:block}.trio div{border-top:4px solid var(--c);padding-top:8px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--mute);padding:8px 4px;border-bottom:2px solid var(--ink)}
+td{padding:10px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+td small{display:block;font-size:13px;color:var(--mute)}
+.r{text-align:right}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:var(--c)}
+tr[data-i]{cursor:pointer}td .txt{font-size:15px}
+/* Auswertung */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);font-weight:600}
+.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+section.ch{margin-top:34px}.ch>p{margin:4px 0 12px;font-size:15px;color:var(--mute)}
+.hb{display:grid;grid-template-columns:64px 1fr;gap:4px 10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.hb>span{grid-row:span 2;font-weight:600}.hb>span small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.m{display:grid;grid-template-columns:1fr 124px;gap:8px;align-items:center}.m i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--c);min-width:2px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-bottom:8px}
+.cols{display:flex;align-items:flex-end;gap:2px;height:130px;border-bottom:1px solid var(--mute)}
+.cols button{flex:1;height:100%;display:flex;align-items:flex-end}.cols i{display:block;width:100%;background:var(--h1);border-radius:4px 4px 0 0;min-height:2px}
+.cols [aria-pressed=true] i{background:var(--mi)}
+.ax{display:flex;font-size:13px;color:var(--mute);gap:2px}.ax span{flex:1;text-align:center}
+svg text{font:13px Barlow,sans-serif;fill:var(--mute)}
+#trend{width:100%;height:190px;display:block}
+.tip{min-height:24px;font-size:15px;font-weight:600;margin-top:8px}
+.empty{text-align:center;padding:48px 8px}.empty svg{width:150px}.empty h2{margin:14px 0 8px}
+.pri{min-height:52px;padding:0 22px;border-radius:14px;background:var(--h1);color:light-dark(#fff,#04140c);font-weight:600;width:100%;font-size:18px;margin-top:22px}
+.danger{color:light-dark(#b23c00,#ff9a63)}
+dialog{max-height:92%;overflow:auto;border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:22px;width:min(420px,calc(100% - 32px))}
+dialog::backdrop{background:#04140cb3}
+dialog p{margin:8px 0 14px}dialog .seg{margin-top:6px}dialog .seg button{text-align:center;padding:0 4px;margin:0}dialog button{display:block;width:100%;min-height:50px;border-radius:12px;border:1.5px solid var(--line);font-weight:600;margin-top:8px;text-align:left;padding:0 16px}
+@media(max-height:680px){.clay{height:22px;font-size:14px}.score .num{font-size:42px}.ask .num{font-size:26px}#v-shoot{gap:5px}.seg button,.none,#s-slot,.bar button,#v-shoot .txt{min-height:40px}}
+</style></head><body>
+<main id="main">
+<div id="v-start">
+ <div class="pic"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient></defs>
+  <path fill="url(#g)" d="M-400 0H800V300H-400z"/>
+  <path fill="var(--far)" d="M-400 215C-250 170-120 165 0 196C90 218 170 150 260 160C340 168 380 200 470 200S700 170 800 180V300H-400z"/>
+  <path fill="var(--mid)" d="M-400 240Q-150 205 60 232T330 214T800 236V300H-400z"/>
+  <path d="M118 252Q170 160 292 122" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round" opacity=".85"/>
+  <g transform="translate(306 114) rotate(-14)"><ellipse cy="7" rx="44" ry="15" fill="#a83a00"/><ellipse rx="44" ry="15" fill="#e8590c"/><ellipse cy="-3" rx="30" ry="9" fill="#ff8a3d"/><ellipse cy="-5" rx="17" ry="5" fill="#e8590c"/><path d="M-40-4Q-20-15 6-15" stroke="#ffd0ad" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+  <path fill="var(--near)" d="M-400 268Q-100 244 120 258T800 256V301H-400z"/>
+  <path fill="#d9d3c4" d="M84 246h64v22H84z"/><path fill="#a8a08d" d="M126 246h22v22h-22z"/><path fill="#5c4a38" d="M78 240h76v7H78z"/><path fill="#2a2119" d="M92 252h28v7H92z"/>
+ </svg><h1>Schießbuch</h1></div>
+ <div class="pick"><button id="resume" hidden></button><div id="inst" class="news" style="color:var(--ink)" hidden></div><h2>Was schießt du heute?</h2><div id="disc"></div></div>
+</div>
+<div id="v-shoot" hidden>
+ <div class="bar"><h2 id="s-name"></h2><button id="s-stand" hidden></button><button id="s-end">Beenden</button></div>
+ <div class="score"><div class="num" id="s-score"></div><p id="s-info"></p></div>
+ <div class="clays" id="s-clays"></div>
+ <div class="ask" aria-live="polite"><div class="num" id="s-ask"></div></div>
+ <div class="seg" id="s-dir" role="group" aria-label="Flugrichtung"></div>
+ <div class="two"><button class="miss" id="s-miss">Fehler</button><button class="hit" id="s-hit">Treffer</button></div>
+ <div id="s-slot"></div>
+ <button class="txt" id="s-undo">Letzte Eingabe zurücknehmen</button>
+</div>
+<div id="v-log" class="wrap" hidden></div>
+<div id="v-round" class="wrap" hidden></div>
+<div id="v-stats" class="wrap" hidden></div>
+<div id="v-more" class="wrap" hidden></div>
+</main>
+<div id="sync" role="status" hidden></div>
+<nav id="nav"><button data-v="start">Schießen</button><button data-v="log">Verlauf</button><button data-v="stats">Auswertung</button><button data-v="more">Mehr</button></nav>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=i=>document.getElementById(i);
+const D={trap:['Trap',25],jung:['Jungjäger',10],parcours:['Jagdparcours',10],rollhase:['Rollhase',10]};
+const fmt=o=>{const f=new Intl.DateTimeFormat('de-DE',o);return t=>f.format(t)};
+const hm=fmt({hour:'2-digit',minute:'2-digit'}),hms=fmt({hour:'2-digit',minute:'2-digit',second:'2-digit'}),
+ dl=fmt({weekday:'long',day:'numeric',month:'long',year:'numeric'}),ds=fmt({day:'2-digit',month:'2-digit',year:'2-digit'}),dd=fmt({day:'2-digit',month:'2-digit'});
+const DIR=['','links','gerade','rechts'],WHY=['','dahinter','darüber','darunter'],WX=['sonnig','bewölkt','Regen','Wind','Nebel','Schnee'];
+const cap=t=>t[0].toUpperCase()+t.slice(1),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const eur=v=>new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).format(v),numIn=t=>{const v=parseFloat(String(t).replace(',','.'));return v>=0&&v<1e5?v:undefined};
+/* WEB: eigenständige App vom Home-Bildschirm, Daten liegen nur auf dem Gerät. Sonst: Artifact in Claude mit Datenbank */
+const WEB=!!window.SCHIESSBUCH_WEB;
+const pct=(a,b)=>b?Math.round(a/b*100)+' %':'–';
+
+/* ---- Daten: zuerst auf dem Gerät, dann in die Datenbank ----
+ Runde: {k Disziplin, n Tauben, s Start, e Ende (0 = offen), u geändert, t:[{a,ta,b,tb}]}
+ Runde optional: st Startstand 1-5, sw Standwechsel nach 1 oder 5 Tauben, dn vorgewählte Flugrichtung, pl Platz, w Wetter, nt Notiz, pp Preis je Patrone, pt Preis je Taube
+ Taube optional: d Flugrichtung (DIR), c Fehlerursache (WHY). Einstellungen liegen als eigener Eintrag 'cfg' in derselben Sammlung.
+ a = 1. Schuss (1 Treffer, 0 Fehler), b = 2. Schuss (1, 0, null = nicht abgegeben, fehlt = noch offen) */
+const KEY='schiessbuch1';
+let rounds={},dirty={},stored=true,saved=0;
+const clean=r=>{ if(!r||typeof r!='object')return null; if(r.del)return{del:true,u:+r.u||0};
+ const num=(o,k,a,b)=>{const v=+r[k];if(r[k]!=null&&v>=a&&v<=b)o[k]=v};
+ if(r.k=='cfg'){const o={k:'cfg',u:+r.u||0,g:{}};for(const k in D){const v=+r.g?.[k];if(v>0&&v<=D[k][1])o.g[k]=v}num(o,'pk',0,1e5);num(o,'pt',0,1e5);num(o,'sw',1,5);return o}
+ if(!Object.hasOwn(D,r.k))return null;
+ const z={k:r.k,n:+r.n||D[r.k][1],s:+r.s||0,e:+r.e||0,u:+r.u||0,t:(Array.isArray(r.t)?r.t:[]).map(x=>{const o={a:x.a?1:0,ta:+x.ta||0};if('b'in x){o.b=x.b===null?null:x.b?1:0;o.tb=+x.tb||0}if(DIR[x.d]&&+x.d)o.d=+x.d;if(WHY[x.c]&&+x.c)o.c=+x.c;return o})};
+ num(z,'st',1,5);num(z,'sw',1,5);num(z,'dn',1,3);num(z,'pp',0,1e5);num(z,'pt',0,1e5);
+ if(r.pl)z.pl=String(r.pl).slice(0,100);if(r.nt)z.nt=String(r.nt).slice(0,3000);if(Array.isArray(r.w))z.w=r.w.filter(x=>WX.includes(x));return z};
+const okId=i=>/^[a-z0-9]+$/.test(i);
+try{const j=JSON.parse(localStorage.getItem(KEY)||'{}');for(const i in j.rounds||{}){const r=clean(j.rounds[i]);if(r&&okId(i))rounds[i]=r}dirty=j.dirty||{};saved=+j.saved||0}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({rounds,dirty,saved}));stored=true}catch{stored=false}};
+let col=null,dbState='wait',busy=false,timer;
+function save(id,later){const r=rounds[id];r.u=Math.max(Date.now(),r.u+1);dirty[id]=1;keep();if(later){clearTimeout(timer);timer=setTimeout(flush,700)}else flush()}
+const cfg=()=>rounds.cfg??={k:'cfg',u:0,g:{}};
+async function flush(){
+ clearTimeout(timer);note();if(!col||busy)return;busy=true;
+ try{for(let id;id=Object.keys(dirty)[0];){const r=rounds[id];if(!r){delete dirty[id];continue}
+  const u=r.u;await col.doc(id).set(JSON.parse(JSON.stringify(r)));if(rounds[id].u===u)delete dirty[id];keep()}dbState='ok'}
+ catch{dbState='err';timer=setTimeout(flush,15000)}
+ busy=false;note()}
+function note(){if(WEB){const s=$('sync');s.hidden=stored;s.textContent='Speichern ist hier nicht möglich. Bitte die App vom Home-Bildschirm öffnen, nicht im privaten Modus.';return}const n=Object.keys(dirty).length,s=$('sync');let m='';
+ if(dbState=='none')m=stored?'Nur auf diesem Gerät gespeichert. Melde dich bei Claude an, um dauerhaft zu sichern.':'Speichern ist hier nicht möglich. Öffne die App angemeldet in Claude.';
+ else if(n&&dbState=='err')m=stored?'Keine Verbindung. Auf dem iPhone gemerkt, wird automatisch nachgetragen.':'Keine Verbindung. Lass die App offen, bis wieder Empfang da ist.';
+ s.textContent=m;s.hidden=!m}
+addEventListener('online',flush);
+let dlo=null;
+(async()=>{if(WEB){dbState='none';dirty={};keep();try{await navigator.storage.persist()}catch{}note();return}
+ try{window.claude?.use('downloads').then(x=>{dlo=x;if(view=='more')render()})}catch{}
+ let db=null;try{db=await window.claude?.use('db')}catch{}
+ if(!db){dbState='none';note();return}
+ col=db.collection('rounds');dbState='ok';
+ const t=setTimeout(()=>{dbState='err';note()},10000);
+ col.onSnapshot(s=>{let ch=false;
+  for(const d of s.docs){if(!okId(d.id))continue;const r=clean(d.data()),l=rounds[d.id];if(r&&(!l||r.u>l.u)){rounds[d.id]=r;delete dirty[d.id];ch=true}}
+  if(!s.metadata.fromCache){clearTimeout(t);dbState='ok';const have=new Set(s.docs.map(d=>d.id));for(const i in rounds)if(!have.has(i))dirty[i]=1;flush()}
+  if(ch){keep();if(!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))render()}
+ },()=>{clearTimeout(t);dbState='err';note()});
+ flush()})();
+
+/* ---- Rechnen ---- */
+const list=()=>Object.entries(rounds).filter(([,r])=>D[r.k]).map(([id,r])=>({id,...r})).sort((x,y)=>y.s-x.s);
+const done=()=>list().filter(r=>r.e&&r.t.length);
+function form(title,groups,after){const d=$('dlg'),dr=()=>{d.innerHTML=`<h2>${title}</h2>`+groups().map(([n,o,v],g)=>`<label>${n}</label><div class="seg">${o.map(([k,t])=>`<button data-g="${g}" data-x="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`).join('')+'<button data-ok class="btn" style="text-align:center;margin-top:20px">Fertig</button>'};dr();
+ d.onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target==d)d.close();return}if('ok'in b.dataset){d.close();return}after(+b.dataset.g,b.dataset.x);dr()};d.showModal()}
+function where(id){const r=rounds[id],i=r.e?0:Math.min(r.n-1,r.t.length-(pend(r)?1:0));r.sw||=1;
+ form(r.e?'Stand der Runde':'Stand',()=>[[r.e?'Erste Taube auf Stand':`Taube ${i+1} auf Stand`,[1,2,3,4,5].map(n=>[String(n),n]),String(stand(r,i))],['Standwechsel',[['1','Nach jeder Taube'],['5','Nach 5 Tauben']],String(r.sw)]],
+ (g,x)=>{const now=stand(r,i);if(g){r.sw=+x;cfg().sw=+x;save('cfg')}const w=g?now:+x;if(w)r.st=((w-1-Math.floor(i/r.sw))%5+5)%5+1;save(id);render()})}
+function edit(id,i){const r=rounds[id],x=r.t[i];form(`Taube ${i+1}`,()=>[['1. Schuss',[['1','Treffer'],['0','Fehler']],String(x.a)],...(x.a?[]:[['2. Schuss',[['1','Treffer'],['0','Fehler'],['null','Keiner']],String(x.b)],['Fehlerursache',[1,2,3].map(w=>[String(w),cap(WHY[w])]),String(x.c)]]),['Flugrichtung',[1,2,3].map(w=>[String(w),cap(DIR[w])]),String(x.d)]],
+ (g,v)=>{const k=x.a?['a','d'][g]:['a','b','c','d'][g];if(k=='a'){x.a=+v;if(x.a){delete x.b;delete x.tb;delete x.c}else if(!('b'in x)){x.b=null;x.tb=0}}else if(k=='b'){x.b=v=='null'?null:+v;x.tb=x.b==null?0:x.tb||x.ta}else if(x[k]==v)delete x[k];else x[k]=+v;save(id);render()})}
+const open=()=>list().find(r=>!r.e);
+const pend=r=>{const x=r.t.at(-1);return x&&!x.a&&!('b'in x)};
+const out=x=>x.a?1:x.b?2:0;
+const calc=t=>{const s={n:t.length,h1:0,s2:0,h2:0};for(const x of t){if(x.a)s.h1++;else if(x.b!=null){s.s2++;s.h2+=x.b}}s.h=s.h1+s.h2;return s};
+const stand=(r,i)=>r.st?(r.st-1+Math.floor(i/(r.sw||1)))%5+1:0;
+const shots=t=>t.reduce((n,x)=>n+1+(x.a||x.b==null?0:1),0);
+const price=r=>{const c=rounds.cfg||{},pp=r.pp??(c.pk!=null?c.pk/25:undefined),pt=r.pt??c.pt;return pp==null&&pt==null?null:shots(r.t)*(pp||0)+r.t.length*(pt||0)};
+const freeze=r=>{const c=rounds.cfg||{};if(c.pk!=null)r.pp=c.pk/25;if(c.pt!=null)r.pt=c.pt};
+const row=(n,a,b,c='--h1')=>`<div style="padding:8px 0"><b>${n}</b><div class="m" style="--c:var(${c})"><div><i style="width:${b?a/b*100:0}%"></i></div><div>${pct(a,b)} <span class="mute">${a} / ${b}</span></div></div></div>`;
+const of=r=>{const s=calc(r.t);return`${s.h} / ${r.t.length}`};
+const dk=t=>{const d=new Date(t);return d.getFullYear()*1e4+d.getMonth()*100+d.getDate()};
+const stack=s=>`<span class="stack" aria-hidden="true">${[[s.h1,'--h1'],[s.h2,'--h2'],[s.n-s.h,'--mi']].filter(x=>x[0]).map(x=>`<i style="flex:${x[0]};background:var(${x[1]})"></i>`).join('')}</span>`;
+const trio=s=>`<div class="trio"><div style="--c:var(--h1)"><span class="num">${s.h1}</span>Treffer im 1. Schuss</div><div style="--c:var(--h2)"><span class="num">${s.h2}</span>Treffer im 2. Schuss</div><div style="--c:var(--mi)"><span class="num">${s.n-s.h}</span>verfehlt</div></div>`;
+const disc=`<svg viewBox="-50 -26 100 56" aria-hidden="true"><ellipse cy="7" rx="44" ry="15" fill="#a83a00"/><ellipse rx="44" ry="15" fill="#e8590c"/><ellipse cy="-3" rx="30" ry="9" fill="#ff8a3d"/><ellipse cy="-5" rx="17" ry="5" fill="#e8590c"/></svg>`;
+const empty=t=>`<div class="empty">${disc}<h2>Noch keine Runde</h2><p class="mute">${t}</p><button class="pri" data-go="start">Runde starten</button></div>`;
+
+/* ---- Ansichten ---- */
+let view='start',cur=null,fk='all',fp='all',pos=-1,tp=-1,from='log';
+const names={start:'schiessen',log:'verlauf',stats:'auswertung',more:'mehr'};
+function go(v,id){view=v;if(id)cur=id;$('main').scrollTop=0;if(names[v]&&location.hash!='#'+names[v])try{history.replaceState(null,'','#'+names[v])}catch{}render()}
+function render(){
+ if((view=='shoot'||view=='round')&&!D[rounds[cur]?.k])view='start';
+ if(view=='shoot'&&rounds[cur].e)view='round';
+ for(const v of['start','shoot','log','round','stats','more'])$('v-'+v).hidden=v!=view;
+ $('nav').hidden=view=='shoot';
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.v==(view=='round'?from:view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ ({start,shoot,log,round,stats,more})[view]()}
+const installed=()=>navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+function start(){
+ $('inst').hidden=!WEB||installed();if(!$('inst').hidden)$('inst').textContent='Zuerst installieren: Tippe in Safari auf „Teilen“, dann auf „Zum Home-Bildschirm“. Öffne die App danach über das neue Symbol und trage erst dort Runden ein.';
+ const o=open(),a=done();$('resume').hidden=!o;
+ if(o)$('resume').innerHTML=`<span><b>Runde fortsetzen</b>${D[o.k][0]}, begonnen ${ds(o.s)} um ${hm(o.s)} Uhr</span><span class="q"><b>${o.t.length} / ${o.n}</b></span>`;
+ $('disc').innerHTML=Object.entries(D).map(([k,[n,c]])=>{const l=a.find(r=>r.k==k);return`<button data-k="${k}"><span><b>${n}</b>${c} Tauben</span><span class="q">${l?`<b>${of(l)}</b>zuletzt am ${dd(l.s)}`:'noch nicht geschossen'}</span></button>`}).join('')}
+function shoot(){
+ const r=rounds[cur],p=pend(r),i=r.t.length-(p?1:0),s=calc(r.t.slice(0,i));
+ $('s-name').textContent=D[r.k][0];$('s-score').innerHTML=`${s.h}<small> / ${r.n}</small>`;
+ $('s-info').innerHTML=i?`${pct(s.h,i)} von ${i} beschossen<br>1. Schuss ${s.h1}, 2. Schuss ${s.h2}`:`Beginn ${hm(r.s)} Uhr`;
+ $('s-clays').innerHTML=Array.from({length:r.n},(_,j)=>{if(j<i){const o=out(r.t[j]);return`<div class="clay c${o}" role="img" aria-label="Taube ${j+1}: ${['verfehlt','Treffer 1. Schuss','Treffer 2. Schuss'][o]}">${o||'✕'}</div>`}return`<div class="clay${j==i?' now':''}">${j+1}</div>`}).join('');
+ $('s-ask').textContent=`Taube ${i+1}: ${p?2:1}. Schuss`;
+
+ const st=stand(r,i);$('s-stand').hidden=!st;$('s-stand').textContent='Stand '+st;
+ const cd=p?r.t.at(-1).d:r.dn;$('s-dir').innerHTML=[1,2,3].map(d=>`<button data-d="${d}" aria-pressed="${d==cd}">${['','← Links','↑ Gerade','Rechts →'][d]}</button>`).join('');
+ const l=r.t[i-1];$('s-slot').innerHTML=p?'<button class="none" data-none>Kein 2. Schuss abgegeben</button>':l&&!l.a?`<div class="seg"><span>Fehler bei ${i}:</span>${[1,2,3].map(w=>`<button data-c="${w}" aria-pressed="${w==l.c}">${cap(WHY[w])}</button>`).join('')}</div>`:'';
+ $('s-undo').style.visibility=r.t.length?'':'hidden'}
+let last=0;
+function tap(v){
+ const now=Date.now();if(now-last<350)return;last=now;
+ const r=rounds[cur];if(!r||r.e)return;
+ if(pend(r)){const x=r.t.at(-1);x.b=v;x.tb=now}else if(v===null)return;else{r.t.push({a:v,ta:now,...(r.dn?{d:r.dn}:{})});delete r.dn}
+ if(r.t.length>=r.n&&!pend(r)){r.e=now;freeze(r);save(cur);from='log';go('round',cur);
+  const id=cur,x=r.t.at(-1);if(!x.a)ask('Letzte Taube','Wo lag der Fehler?',[...[1,2,3].map(w=>[cap(WHY[w]),()=>{x.c=w;save(id);render()}]),['Überspringen']])}else{save(cur);render()}}
+function undo(){const r=rounds[cur],x=r.t.at(-1);if(!x)return;if('b'in x){delete x.b;delete x.tb;delete x.c}else{r.t.pop();if(x.d)r.dn=x.d;else delete r.dn}save(cur);render()}
+function begin(k){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);const p=list()[0],now=Date.now();rounds[id]={k,n:D[k][1],s:now,e:0,u:0,t:[]};
+ if(k=='trap'){rounds[id].st=1;rounds[id].sw=rounds.cfg?.sw||1}
+ if(p&&dk(p.s)==dk(now)){if(p.pl)rounds[id].pl=p.pl;if(p.w?.length)rounds[id].w=[...p.w]}save(id);go('shoot',id)}
+function finish(id){const r=rounds[id];if(pend(r)){r.t.at(-1).b=null;r.t.at(-1).tb=0}if(r.t.length){r.e=r.t.at(-1).tb||r.t.at(-1).ta;delete r.dn;freeze(r);save(id)}else kill(id)}
+function kill(id){rounds[id]={del:true,u:rounds[id].u};save(id)}
+const remind=a=>{const n=WEB?a.filter(r=>r.u>saved).length:0;return n>=3?`<div class="news">${n} Runden sind noch nicht gesichert.<button class="btn" data-act="backup">Jetzt sichern</button></div>`:''};
+function log(){
+ const a=done(),g=new Map();for(const r of a){const k=dk(r.s);g.has(k)?g.get(k).push(r):g.set(k,[r])}
+ $('v-log').innerHTML=`<h1>Verlauf</h1>`+remind(a)+(a.length?[...g.values()].map(x=>{const s=calc(x.flatMap(r=>r.t));return`<div class="day"><h3>${dl(x[0].s)}<span>${s.h} / ${s.n}</span></h3>${x.map(r=>`<button class="row" data-r="${r.id}"><span>${hm(r.s)}</span><b>${D[r.k][0]}</b><span class="num">${of(r)}</span>${stack(calc(r.t))}${r.pl||r.nt?`<span class="mute" style="grid-column:2/4;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc([r.pl,r.nt].filter(Boolean).join(', '))}</span>`:''}</button>`).join('')}</div>`}).join(''):empty('Hier stehen später alle Runden nach Tag und Uhrzeit.'))}
+const c=(v,t)=>v==null?'<span class="mute">kein Schuss</span>':`<span class="dot" style="--c:var(--${v?t:'mi'})"></span>${v?'Treffer':'Fehler'}`;
+function news(r){const o=done().filter(x=>x.k==r.k&&x.s<r.s),h=calc(r.t).h,g=rounds.cfg?.g[r.k],m=[];
+ if(g&&h>=g)m.push(`Ziel erreicht: mindestens ${g} von ${r.n}.`);if(o.length&&h>Math.max(...o.map(x=>calc(x.t).h)))m.push('Neue Bestleistung in dieser Disziplin.');
+ return m.length?`<div class="news">${m.join('<br>')}</div>`:''}
+function round(){
+ const r=rounds[cur],s=calc(r.t),P=price(r),places=[...new Set(list().map(x=>x.pl).filter(Boolean))];
+ $('v-round').innerHTML=`<button class="txt" data-go="${from}">Zurück</button><h1>${D[r.k][0]}</h1><p class="mute">${dl(r.s)}, ${hm(r.s)} bis ${hm(r.e||Date.now())} Uhr</p>
+ <div class="big"><span class="num">${pct(s.h,s.n)}</span><span>${s.h} von ${s.n} Tauben getroffen${s.n<r.n?`<br>Runde nach ${s.n} von ${r.n} beendet`:''}</span></div>${news(r)}${stack(s)}${trio(s)}<p>${shots(r.t)} Patronen${P==null?'':`, Kosten ${eur(P)}`}</p>
+ <h2 style="margin-top:26px">Angaben zur Runde</h2><label for="f-pl">Schießplatz</label><input id="f-pl" list="places" maxlength="100" autocomplete="off" value="${esc(r.pl||'')}"><datalist id="places">${places.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+ <label>Wetter</label><div class="chips" style="margin-top:6px">${WX.map(w=>`<button data-w="${w}" aria-pressed="${!!r.w?.includes(w)}">${cap(w)}</button>`).join('')}</div>
+ <label for="f-nt">Notiz</label><textarea id="f-nt" maxlength="3000">${esc(r.nt||'')}</textarea>${r.k=='trap'?`<button class="btn" data-stand>${r.st?`Beginn auf Stand ${r.st}, ändern`:'Startstand nachtragen'}</button>`:''}
+ <h2 style="margin:30px 0 6px">Alle Schüsse</h2><table><thead><tr><th>Taube</th><th>1. Schuss</th><th>2. Schuss</th><th></th></tr></thead><tbody>${r.t.map((x,i)=>`<tr data-i="${i}"><td><b>${i+1}</b>${r.st?`<small>Stand ${stand(r,i)}</small>`:''}${x.d?`<small>${DIR[x.d]}</small>`:''}</td><td>${c(x.a,'h1')}<small>${hms(x.ta)}</small></td><td>${x.a?'<span class="mute">nicht nötig</span>':c(x.b,'h2')+(x.b!=null?`<small>${hms(x.tb||x.ta)}</small>`:'')}${x.c?`<small>${WHY[x.c]}</small>`:''}</td><td class="r"><button class="txt" aria-label="Taube ${i+1} ändern">Ändern</button></td></tr>`).join('')}</tbody></table>
+ <button class="pri" data-again="${r.k}">Nächste Runde ${D[r.k][0]}</button><p style="text-align:center;margin-top:12px"><button class="txt danger" id="del">Runde löschen</button></p>`}
+function stats(){
+ const all=done(),lim=fp=='all'?0:Date.now()-fp*864e5,a=all.filter(r=>(fk=='all'||r.k==fk)&&r.s>=lim),v=$('v-stats');
+ const chip=(g,o,x)=>`<div class="chips">${o.map(([k,n])=>`<button data-${g}="${k}" aria-pressed="${k==x}">${n}</button>`).join('')}</div>`;
+ if(!all.length){v.innerHTML='<h1>Auswertung</h1>'+empty('Sobald du eine Runde beendet hast, siehst du hier deine Quoten.');return}
+ let h='<h1>Auswertung</h1>'+chip('fk',[['all','Alle'],...Object.entries(D).map(([k,d])=>[k,d[0]])],fk)+chip('fp',[['30','30 Tage'],['365','12 Monate'],['all','Gesamt']],fp);
+ if(!a.length){v.innerHTML=h+'<p class="empty mute">Für diese Auswahl gibt es noch keine Runde.</p>';return}
+ const T=a.flatMap(r=>r.t),s=calc(T);
+ h+=`<div class="big"><span class="num">${pct(s.h,s.n)}</span><span>${s.h} von ${s.n} Tauben getroffen<br>${a.length} ${a.length==1?'Runde':'Runden'}</span></div>${stack(s)}${trio(s)}
+ <table><tbody><tr><td>Quote im 1. Schuss</td><td class="r"><b>${pct(s.h1,s.n)}</b></td><td class="r mute">${s.h1} / ${s.n}</td></tr><tr><td>Quote im 2. Schuss</td><td class="r"><b>${pct(s.h2,s.s2)}</b></td><td class="r mute">${s.h2} / ${s.s2}</td></tr></tbody></table>`;
+ const tr=a.slice(0,20).reverse();
+ if(tr.length>1)h+=`<section class="ch"><h2>Trefferquote je Runde</h2><p>Die letzten ${tr.length} Runden. Tippe auf einen Punkt.</p><svg id="trend" role="img" aria-label="Trefferquote je Runde, Werte stehen im Verlauf"></svg><div class="tip" id="ttip"></div></section>`;
+ const H={};for(const x of T){const k=new Date(x.ta).getHours();(H[k]??=[]).push(x)}
+ const m=(a,b,c)=>`<div class="m" style="--c:var(${c})"><div><i style="width:${b?a/b*100:0}%"></i></div><div>${pct(a,b)} <span class="mute">${a} / ${b}</span></div></div>`;
+ h+=`<section class="ch"><h2>Quote nach Uhrzeit</h2><p>Wie oft der 1. und der 2. Schuss sitzt.</p><div class="key"><span><span class="dot" style="--c:var(--h1)"></span>1. Schuss</span><span><span class="dot" style="--c:var(--h2)"></span>2. Schuss</span></div>${Object.keys(H).sort((x,y)=>x-y).map(k=>{const q=calc(H[k]);return`<div class="hb"><span>${k} Uhr</span>${m(q.h1,q.n,'--h1')}${m(q.h2,q.s2,'--h2')}</div>`}).join('')}</section>`;
+ if(fk!='all'){const n=D[fk][1],P=Array.from({length:n},(_,i)=>calc(a.map(r=>r.t[i]).filter(Boolean))),q=P[pos];
+  h+=`<section class="ch"><h2>Quote nach Taube</h2><p>An welcher Stelle der Runde du triffst. Tippe auf eine Säule.</p><div class="cols">${P.map((p,i)=>`<button data-p="${i}" aria-pressed="${i==pos}" aria-label="Taube ${i+1}: ${pct(p.h,p.n)}"><i style="height:${p.n?p.h/p.n*100:0}%"></i></button>`).join('')}</div><div class="ax">${P.map((_,i)=>`<span>${n<11||i==0||(i+1)%5==0?i+1:''}</span>`).join('')}</div><div class="tip">${q?`Taube ${pos+1}: ${pct(q.h,q.n)} (${q.h} / ${q.n})`:''}</div></section>`}
+ else{const K=Object.keys(D).filter(k=>a.some(r=>r.k==k));if(K.length>1)h+=`<section class="ch"><h2>Disziplinen im Vergleich</h2><p>Trefferquote mit beiden Schüssen.</p>${K.map(k=>{const q=calc(a.filter(r=>r.k==k).flatMap(r=>r.t));return`<div style="padding:8px 0"><b>${D[k][0]}</b>${m(q.h,q.n,'--h1')}</div>`}).join('')}</section>`}
+
+ const grp=(t,p,g)=>{const e=[...g].filter(x=>x[1].length);return e.length?`<section class="ch"><h2>${t}</h2><p>${p}</p>${e.map(([n,x])=>{const q=calc(x);return row(esc(n),q.h,q.n)}).join('')}</section>`:''};
+ const by=f=>{const g=new Map();for(const r of a)r.t.forEach((x,i)=>{for(const k of[f(r,x,i)].flat())if(k)g.has(k)?g.get(k).push(x):g.set(k,[x])});return g},srt=g=>new Map([...g].sort((x,y)=>x[0]<y[0]?-1:1));
+ h+=grp('Quote nach Stand','Trap, Trefferquote mit beiden Schüssen.',srt(by((r,x,i)=>r.k=='trap'&&r.st?'Stand '+stand(r,i):0)));
+ const gd=by((r,x)=>x.d?cap(DIR[x.d]):0);h+=grp('Quote nach Flugrichtung','Nur Tauben mit eingetragener Richtung.',['Links','Gerade','Rechts'].map(k=>[k,gd.get(k)||[]]));
+ const cs=T.filter(x=>x.c);if(cs.length)h+=`<section class="ch"><h2>Fehlerursachen</h2><p>Anteil an ${cs.length} ${cs.length==1?'Fehler':'Fehlern'} mit Angabe.</p>${[1,2,3].map(w=>row(cap(WHY[w]),cs.filter(x=>x.c==w).length,cs.length,'--mi')).join('')}</section>`;
+ h+=grp('Quote nach Schießplatz','Trefferquote mit beiden Schüssen.',by(r=>r.pl||0))+grp('Quote nach Wetter','Eine Runde kann mehrere Angaben haben.',by(r=>r.w?.length?r.w.map(cap):0));
+ const gs=Object.keys(D).filter(k=>(fk=='all'||k==fk)&&all.some(r=>r.k==k));
+ h+=`<section class="ch"><h2>Ziele und Bestleistungen</h2><p>Über alle Runden, unabhängig vom Zeitraum. Ziele legst du unter „Mehr“ fest.</p>${gs.map(k=>{const R=all.filter(r=>r.k==k),S=R.map(r=>calc(r.t).h),b=Math.max(...S),br=R[S.indexOf(b)],g=rounds.cfg?.g[k],l=S.slice(0,5);let run=0,mx=0;for(const r of[...R].reverse())for(const x of r.t){run=out(x)?run+1:0;mx=Math.max(mx,run)}
+  return`<div class="goal"><div><b>${D[k][0]}</b><span class="num">${b} / ${D[k][1]}</span></div>${g?`<div class="track"><i style="width:${Math.min(100,b/g*100)}%"></i></div>`:''}<span class="mute">Bestleistung am ${ds(br.s)}, längste Trefferserie ${mx}.${g?` Ziel ${g}: ${b>=g?`${S.filter(x=>x>=g).length}-mal erreicht, davon ${l.filter(x=>x>=g).length} in den letzten ${l.length} Runden`:`noch ${g-b} Treffer`}.`:''}</span></div>`}).join('')}</section>`;
+ const ps=a.map(price).filter(x=>x!=null),nS=a.reduce((n,r)=>n+shots(r.t),0),sum=ps.reduce((x,y)=>x+y,0);
+ h+=`<section class="ch"><h2>Patronen und Kosten</h2><p>Für die gewählte Disziplin und den gewählten Zeitraum.</p><table><tbody><tr><td>Verschossene Patronen</td><td class="r"><b>${nS}</b></td></tr><tr><td>Patronen je Treffer</td><td class="r"><b>${s.h?(nS/s.h).toFixed(1).replace('.',','):'–'}</b></td></tr>${ps.length?`<tr><td>Kosten gesamt</td><td class="r"><b>${eur(sum)}</b></td></tr><tr><td>Kosten je Runde</td><td class="r"><b>${eur(sum/ps.length)}</b></td></tr>`:''}</tbody></table>${ps.length?'':'<button class="btn" data-go="more">Preise eintragen</button>'}</section>`;
+ const G=new Map();for(const r of a){const k=dk(r.s);G.has(k)?G.get(k).push(r):G.set(k,[r])}
+ h+=`<section class="ch"><h2>Quote nach Tagen</h2><p>Deine letzten Schießtage, höchstens 30.</p><table><thead><tr><th>Tag</th><th class="r">1. Schuss</th><th class="r">2. Schuss</th><th class="r">Gesamt</th></tr></thead><tbody>${[...G.values()].slice(0,30).map(x=>{const q=calc(x.flatMap(r=>r.t));return`<tr><td>${ds(x[0].s)}</td><td class="r">${pct(q.h1,q.n)}</td><td class="r">${pct(q.h2,q.s2)}</td><td class="r"><b>${pct(q.h,q.n)}</b></td></tr>`}).join('')}</tbody></table></section>`;
+ v.innerHTML=h;if($('trend'))draw(tr)}
+function more(){
+ const c=rounds.cfg||{g:{}},n=done().length,v=x=>x==null?'':String(x).replace('.',',');
+ $('v-more').innerHTML=`<h1>Mehr</h1>
+ <section class="ch"><h2>Ziele</h2><p>So viele Tauben willst du in einer Runde treffen.</p>${Object.entries(D).map(([k,d])=>`<div class="gl"><label for="g-${k}">${d[0]}</label><input id="g-${k}" inputmode="numeric" value="${v(c.g[k])}"><span class="mute">von ${d[1]}</span></div>`).join('')}</section>
+ <section class="ch"><h2>Preise</h2><p>Jede Runde merkt sich die Preise, die an ihrem Ende galten. Runden ohne Preis rechnen mit den aktuellen.</p><div class="gl"><label for="p-pk">Packung mit 25 Patronen</label><input id="p-pk" inputmode="decimal" value="${v(c.pk)}"><span class="mute">Euro</span></div><div class="gl"><label for="p-pt">Eine Taube</label><input id="p-pt" inputmode="decimal" value="${v(c.pt)}"><span class="mute">Euro</span></div></section>
+ <section class="ch"><h2>Tabelle exportieren</h2><p>Eine Zeile je Schuss, als CSV-Datei für Excel und Numbers.</p><button class="btn" data-act="csv" ${n?'':'disabled'}>Tabelle speichern</button><button class="btn" data-act="csvcopy" ${n?'':'disabled'}>Tabelle kopieren</button></section>
+ <section class="ch"><h2>Datensicherung</h2><p>${WEB?`Deine Runden liegen nur auf diesem iPhone. Löschst du das App-Symbol, sind sie weg. Sichere sie deshalb regelmäßig, zum Beispiel in iCloud Drive.${saved?` Letzte Sicherung: ${ds(saved)}, ${hm(saved)} Uhr.`:' Bisher gibt es keine Sicherung.'}`:'Deine Runden liegen in der Datenbank dieser App in deinem Claude-Konto. Mit einer Sicherung nimmst du sie in die App für den Home-Bildschirm mit.'}</p><button class="btn" data-act="backup">Sicherung speichern</button><button class="btn" data-act="copy">Sicherung kopieren</button><button class="btn" data-act="file">Sicherung einlesen</button><button class="btn" data-act="paste">Kopierte Sicherung einfügen</button><input type="file" id="imp" accept=".json,.txt,application/json,text/plain"></section><div class="tip" id="msg" role="status"></div>`}
+/* ---- Export und Sicherung ---- */
+const say=t=>{const m=$('msg');if(m&&view=='more'){m.textContent=t;m.scrollIntoView({block:'nearest'})}else ask(t,'',[['OK']])};
+const stamp=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+const backup=()=>JSON.stringify({app:'schiessbuch',v:2,at:Date.now(),rounds:Object.fromEntries(Object.entries(rounds).filter(([,r])=>!r.del))});
+function csv(sep){const q=x=>{x=String(x??'');if(/^[=+\-@\t]/.test(x))x="'"+x;return/[;"\n\r\t]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x},R=[['Datum','Uhrzeit','Disziplin','Rundenbeginn','Taube','Schuss','Ergebnis','Stand','Flugrichtung','Fehlerursache','Schießplatz','Wetter','Notiz']];
+ for(const r of done().reverse())r.t.forEach((x,i)=>{const z=(t,n,v)=>R.push([ds(t),hms(t),D[r.k][0],hm(r.s),i+1,n,v?'Treffer':'Fehler',stand(r,i)||'',DIR[x.d||0],WHY[x.c||0],r.pl,r.w?.join(', '),r.nt]);z(x.ta,1,x.a);if(!x.a&&x.b!=null)z(x.tb||x.ta,2,x.b)});
+ return R.map(l=>l.map(q).join(sep)).join('\r\n')}
+async function put(name,text,type){
+ try{if(!WEB){if(!dlo){say('Speichern geht hier nicht. Nutze bitte „Kopieren“.');return false}await dlo.save({filename:name,data:text});return true}
+  const f=new File([text],name,{type});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return true}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true}
+ catch(e){if(e?.name!='AbortError'&&e?.code!='declined')say('Das hat nicht geklappt. Nutze bitte „Kopieren“.');return false}}
+async function clip(t){try{await navigator.clipboard.writeText(t);return true}catch{say('Kopieren hat nicht geklappt.');return false}}
+function restore(t){let j;try{j=JSON.parse(t)}catch{}if(j?.app!='schiessbuch'||!j.rounds){say('Das ist keine Sicherung aus dem Schießbuch.');return}
+ let n=0,old=0;for(const i in j.rounds){const r=clean(j.rounds[i]),l=rounds[i];if(!r||r.del||!okId(i)||(i=='cfg')!=(r.k=='cfg'))continue;
+  if(l&&!l.del&&l.u>=r.u){old+=r.k!='cfg';continue}if(l?.del)r.u=l.u+1;rounds[i]=r;dirty[i]=1;n+=r.k!='cfg'}
+ keep();flush();render();say(`${n} ${n==1?'Runde':'Runden'} eingelesen${old?`, ${old} waren schon vorhanden`:''}.`)}
+async function act(k){
+ if(k=='csv'){if(await put(`schiessbuch-${stamp()}.csv`,'\ufeff'+csv(';'),'text/csv'))say('Tabelle übergeben.')}
+ if(k=='csvcopy'&&await clip(csv('\t')))say('Tabelle kopiert. Du kannst sie in Numbers oder Excel einfügen.');
+ if(k=='backup'||k=='copy'){const t=Date.now();if(k=='copy'?await clip(backup()):await put(`schiessbuch-sicherung-${stamp()}.txt`,backup(),'text/plain')){if(k=='backup'){saved=t;keep();render()}say(k=='copy'?'Sicherung kopiert.':'Sicherung übergeben.')}}
+ if(k=='file')$('imp').click();
+ if(k=='paste'){const d=$('dlg');d.onclick=null;d.innerHTML='<h2>Sicherung einfügen</h2><label for="pst">Halte das Feld gedrückt und wähle „Einsetzen“.</label><textarea id="pst"></textarea><button id="pok">Einlesen</button><button id="pno">Abbrechen</button>';$('pno').onclick=()=>d.close();$('pok').onclick=()=>{const t=$('pst').value;d.close();restore(t)};d.showModal()}}
+let trend=[];
+function draw(a){trend=a;const g=$('trend'),W=g.clientWidth;if(!W)return;const l=44,w=W-l-14,y=q=>166-q*150,x=i=>l+w*i/(a.length-1),Q=a.map(r=>{const s=calc(r.t);return s.h/s.n});
+ g.innerHTML=[0,.5,1].map(q=>`<line x1="${l}" x2="${W}" y1="${y(q)}" y2="${y(q)}" stroke="var(--line)"/><text x="0" y="${y(q)+4}">${q*100} %</text>`).join('')
+ +`<polyline fill="none" stroke="var(--h1)" stroke-width="2" points="${Q.map((q,i)=>x(i)+','+y(q)).join(' ')}"/>`
+ +Q.map((q,i)=>`<circle cx="${x(i)}" cy="${y(q)}" r="${i==tp?8:5}" fill="var(${i==tp?'--mi':'--h1'})" stroke="var(--bg)" stroke-width="2"/>`).join('')
+ +`<text x="${l}" y="187">${dd(a[0].s)}</text><text x="${W}" y="187" text-anchor="end">${dd(a.at(-1).s)}</text>`;
+ const r=a[tp];$('ttip').textContent=r?`${ds(r.s)}, ${hm(r.s)} Uhr, ${D[r.k][0]}: ${of(r)} (${pct(calc(r.t).h,r.t.length)})`:''}
+new ResizeObserver(()=>{if($('trend')&&view=='stats')draw(trend)}).observe($('main'));
+
+/* ---- Dialoge und Bedienung ---- */
+function ask(t,p,b){const d=$('dlg');d.innerHTML=`<h2>${t}</h2><p>${p}</p>`+b.map(([n,,c],i)=>`<button data-b="${i}" class="${c||''}">${n}</button>`).join('');d.onclick=e=>{const x=e.target.closest('[data-b]');if(x){d.close();b[x.dataset.b][1]?.()}else if(e.target==d)d.close()};d.showModal()}
+$('s-hit').onclick=()=>tap(1);$('s-miss').onclick=()=>tap(0);$('s-stand').onclick=()=>where(cur);
+$('s-dir').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const r=rounds[cur],d=+b.dataset.d,o=pend(r)?r.t.at(-1):r,k=pend(r)?'d':'dn';if(o[k]==d)delete o[k];else o[k]=d;save(cur);render()};
+$('s-slot').onclick=e=>{if(e.target.closest('[data-none]'))return tap(null);const b=e.target.closest('[data-c]');if(!b)return;const x=rounds[cur].t.at(-1),c=+b.dataset.c;if(x.c==c)delete x.c;else x.c=c;save(cur);render()};$('s-undo').onclick=undo;
+$('s-end').onclick=()=>{const id=cur,r=rounds[id];if(!r.t.length){kill(id);go('start');return}
+ ask('Runde beenden?',`Du hast ${r.t.length} von ${r.n} Tauben eingetragen.`,[['Weiterschießen'],['Pause, später fortsetzen',()=>go('start')],['Beenden und speichern',()=>{finish(id);from='log';go('round',id)}],['Runde verwerfen',()=>{kill(id);go('start')},'danger']])};
+$('resume').onclick=()=>go('shoot',open().id);
+$('disc').onclick=e=>{const b=e.target.closest('[data-k]');if(b)want(b.dataset.k)};
+function want(k){const o=open();if(!o)return begin(k);ask('Es läuft noch eine Runde',`${D[o.k][0]}, ${o.t.length} von ${o.n} Tauben eingetragen.`,[['Diese Runde fortsetzen',()=>go('shoot',o.id)],[`Beenden und ${D[k][0]} starten`,()=>{finish(o.id);begin(k)}]])}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+$('main').addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
+ if(b=q('[data-go]'))go(b.dataset.go);
+ else if(b=q('[data-again]'))want(b.dataset.again);
+ else if(b=q('[data-r]')){from='log';go('round',b.dataset.r)}
+ else if(b=q('[data-fk]')){fk=b.dataset.fk;pos=tp=-1;render()}
+ else if(b=q('[data-fp]')){fp=b.dataset.fp;pos=tp=-1;render()}
+ else if(b=q('[data-p]')){pos=+b.dataset.p;render()}
+ else if(q('#trend')){const g=$('trend').getBoundingClientRect();tp=Math.max(0,Math.min(trend.length-1,Math.round((e.clientX-g.left-44)/(g.width-58)*(trend.length-1))));draw(trend)}
+ else if(q('#del')){const id=cur;ask('Runde löschen?','Alle Schüsse dieser Runde gehen verloren.',[['Behalten'],['Endgültig löschen',()=>{kill(id);go('log')},'danger']])}
+ else if(b=q('tr[data-i]'))edit(cur,+b.dataset.i);
+ else if(q('[data-stand]'))where(cur);
+ else if(b=q('[data-w]')){const r=rounds[cur],w=b.dataset.w;r.w=r.w?.includes(w)?r.w.filter(x=>x!=w):[...r.w||[],w];b.setAttribute('aria-pressed',r.w.includes(w));save(cur,1)}
+ else if(b=q('[data-act]'))act(b.dataset.act)});
+/* Felder speichern beim Tippen, daher kein eigener Speichern-Knopf */
+$('main').addEventListener('input',e=>{const f=e.target,v=f.value.trim();
+ if(f.id=='f-pl'||f.id=='f-nt'){rounds[cur][f.id.slice(2)]=f.value;save(cur,1)}
+ else if(f.id=='imp'){const x=f.files[0];if(x)x.text().then(restore);f.value=''}
+ else if(f.id.startsWith('g-')){const k=f.id.slice(2),n=parseInt(v);const ok=!v||n>0&&n<=D[k][1];f.setAttribute('aria-invalid',!ok);if(ok){if(v)cfg().g[k]=n;else delete cfg().g[k];save('cfg',1)}}
+ else if(f.id=='p-pk'||f.id=='p-pt'){const k=f.id.slice(2),n=numIn(v);if(!v)delete cfg()[k];else if(n!=null)cfg()[k]=n;save('cfg',1)}});
+const byHash=()=>{const v=Object.keys(names).find(k=>'#'+names[k]==location.hash);if(v&&v!=view){view=v;render()}};
+addEventListener('hashchange',byHash);
+/* Läuft noch eine frische Runde, geht es direkt dort weiter */
+const o=open();if(o&&Date.now()-o.u<18e5){cur=o.id;view='shoot'}else byHash();
+render();
+}
+</script></body></html>
