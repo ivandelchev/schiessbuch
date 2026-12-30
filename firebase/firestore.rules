@@ -1,0 +1,104 @@
+rules_version = '2';
+// Zugriffsregeln für das Schießbuch. Grundsatz: alles verboten, was hier nicht erlaubt ist.
+//  users/{uid}                 eigener Name und eigene Gruppe, nur für den Nutzer selbst
+//  users/{uid}/rounds/{rid}    Treffer je Taube, nur für den Schützen selbst
+//  groups/{gid}                Name, Gründer, aktueller Einladungscode
+//  groups/{gid}/members/{uid}  Name und Beitritt, für Mitglieder
+//  groups/{gid}/results/{id}   nur Datum, Platz, Disziplin, Ergebnis, für Mitglieder
+//  invites/{code}              führt vom Code zur Gruppe, nicht auflistbar
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me() { return request.auth.uid; }
+    function signedIn() { return request.auth != null; }
+    function str(v, a, b) { return v is string && v.size() >= a && v.size() <= b; }
+    function zahl(v, a, b) { return v is int && v >= a && v <= b; }
+    function group(g) { return /databases/$(db)/documents/groups/$(g); }
+    function member(g, u) { return exists(/databases/$(db)/documents/groups/$(g)/members/$(u)); }
+    function owner(g) { return signedIn() && get(group(g)).data.owner == me(); }
+
+    match /users/{uid} {
+      allow read, delete: if signedIn() && uid == me();
+      allow create, update: if signedIn() && uid == me()
+        && request.resource.data.keys().hasOnly(['name', 'gid'])
+        && str(request.resource.data.name, 1, 40)
+        && str(request.resource.data.get('gid', ''), 0, 40);
+
+      match /rounds/{rid} {
+        allow read, delete: if signedIn() && uid == me();
+        allow create, update: if signedIn() && uid == me() && rid.size() <= 40
+          && request.resource.data.keys().hasOnly(['k', 'n', 's', 'e', 'u', 'pl', 't'])
+          && request.resource.data.k in ['trap', 'jung', 'parcours', 'rollhase']
+          && zahl(request.resource.data.n, 1, 25)
+          && request.resource.data.s is int && request.resource.data.e is int && request.resource.data.u is int
+          && str(request.resource.data.get('pl', ''), 0, 100)
+          && request.resource.data.t.matches('^[012x]{1,25}$');
+      }
+    }
+
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && code.matches('^[A-Z2-9]{8}$')
+        && request.resource.data.keys().hasOnly(['gid', 'name'])
+        && str(request.resource.data.name, 1, 40)
+        && getAfter(group(request.resource.data.gid)).data.owner == me()
+        && getAfter(group(request.resource.data.gid)).data.code == code;
+      allow delete: if owner(resource.data.gid);
+    }
+
+    match /groups/{gid} {
+      allow get: if signedIn() && member(gid, me());
+      allow create: if signedIn() && gid.size() <= 40
+        && request.resource.data.keys().hasOnly(['name', 'owner', 'code'])
+        && str(request.resource.data.name, 1, 40)
+        && str(request.resource.data.code, 8, 8)
+        && request.resource.data.owner == me()
+        && existsAfter(/databases/$(db)/documents/groups/$(gid)/members/$(me()));
+      // Der Gründer darf Namen und Code ändern oder an ein Mitglied übergeben
+      allow update: if owner(gid)
+        && request.resource.data.keys().hasOnly(['name', 'owner', 'code'])
+        && str(request.resource.data.name, 1, 40)
+        && str(request.resource.data.code, 8, 8)
+        && member(gid, request.resource.data.owner);
+      allow delete: if owner(gid);
+
+      match /members/{uid} {
+        allow get: if signedIn() && (uid == me() || member(gid, me()));
+        allow list: if signedIn() && member(gid, me());
+        // Beitreten nur mit gültigem Code dieser Gruppe, oder als Gründer beim Anlegen
+        allow create: if signedIn() && uid == me() && shape()
+          && request.resource.data.j == request.time
+          && (getAfter(group(gid)).data.owner == me()
+              || get(/databases/$(db)/documents/invites/$(request.resource.data.code)).data.gid == gid);
+        allow update: if signedIn() && uid == me() && shape()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']);
+        allow delete: if signedIn() && (uid == me() || owner(gid));
+        function shape() {
+          return request.resource.data.keys().hasOnly(['name', 'j', 'code'])
+            && str(request.resource.data.name, 1, 40)
+            && str(request.resource.data.code, 8, 8);
+        }
+      }
+
+      match /results/{id} {
+        allow read: if signedIn() && member(gid, me());
+        allow create, update: if signedIn() && member(gid, me())
+          && request.resource.data.uid == me()
+          && id.matches(me() + '_[0-9a-z]{1,40}')
+          && request.resource.data.t == request.time
+          && (gone() || score());
+        allow delete: if signedIn() && (resource.data.uid == me() || owner(gid));
+        function gone() {
+          return request.resource.data.keys().hasOnly(['uid', 't', 'del']) && request.resource.data.del == true;
+        }
+        function score() {
+          return request.resource.data.keys().hasOnly(['uid', 't', 'k', 'd', 'n', 'h', 'pl'])
+            && request.resource.data.k in ['trap', 'jung', 'parcours', 'rollhase']
+            && zahl(request.resource.data.d, 20000101, 21001231)
+            && zahl(request.resource.data.n, 1, 25)
+            && zahl(request.resource.data.h, 0, request.resource.data.n)
+            && str(request.resource.data.get('pl', ''), 0, 100);
+        }
+      }
+    }
+  }
+}
